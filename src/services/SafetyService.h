@@ -3,6 +3,7 @@
 =============================*/
 #pragma once
 #include "MotorService.h"
+#include "ObstacleService.h"
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 #include <freertos/task.h>
@@ -12,6 +13,14 @@ struct VehicleStatus {
   bool failsafe;
   unsigned long commandAgeMs;
   uint8_t speedPercent;
+  int distanceCm;
+  bool sensorAvailable;
+  bool obstacleDetected;
+  bool scanning;
+  uint8_t servoAngle;
+  int leftDistanceCm;
+  int rightDistanceCm;
+  const char* clearDirection;
 };
 
 class SafetyService {
@@ -24,6 +33,9 @@ public:
   VehicleStatus status();
 private:
   MotorService& motor_;
+  ObstacleService obstacle_;
+  ObstacleSnapshot obstacleState_;
+  bool sensorAvailable_ = false;
   SemaphoreHandle_t mutex_ = nullptr;
   TaskHandle_t task_ = nullptr;
   unsigned long lastCommandMs_ = 0;

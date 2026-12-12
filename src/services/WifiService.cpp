@@ -3,6 +3,7 @@
 =============================*/
 #include "WifiService.h"
 #include "AppConfig.h"
+#include <ESPmDNS.h>
 #include <WiFi.h>
 
 /*===========================
@@ -32,6 +33,11 @@ void WifiService::connectCurrentNetwork() {
   Thông báo mạng và IP thật để WinForms kết nối khi đổi router/hotspot
 =============================*/
 void WifiService::reportConnection() {
+  MDNS.end();
+  if (MDNS.begin("xetuhanh")) {
+    MDNS.addService("http", "tcp", AppConfig::HTTP_PORT);
+    Serial.println("mDNS: http://xetuhanh.local/");
+  }
   Serial.printf("Connected Wi-Fi: %s\n", WiFi.SSID().c_str());
   Serial.printf("ESP32 HTTP: http://%s/\n", WiFi.localIP().toString().c_str());
   Serial.println("Laptop must use the same Wi-Fi; heartbeat interval <= 250 ms.");

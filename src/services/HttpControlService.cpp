@@ -46,6 +46,12 @@ void HttpControlService::handleCommand(const String& command) {
     return;
   }
   if (!safety_.apply(command[0])) {
+    VehicleStatus state = safety_.status();
+    if (state.obstacleDetected || state.scanning) {
+      sendJson(200, String("{\"ok\":false,\"blocked\":true,\"cmd\":\"S\",\"distanceCm\":") +
+                    state.distanceCm + ",\"clearDirection\":\"" + state.clearDirection + "\"}");
+      return;
+    }
     sendJson(503, "{\"error\":\"control_unavailable\"}");
     return;
   }
@@ -101,6 +107,16 @@ void HttpControlService::handleStatus() {
   body += ",\"commandAgeMs\":" + String(state.commandAgeMs);
   body += ",\"timeoutMs\":" + String(AppConfig::CMD_TIMEOUT_MS);
   body += ",\"speedSupported\":true,\"speedPercent\":" + String(state.speedPercent);
-  body += ",\"distanceCm\":null,\"sensorAvailable\":false}";
+  body += ",\"distanceCm\":" + String(state.distanceCm);
+  body += ",\"sensorAvailable\":";
+  body += state.sensorAvailable ? "true" : "false";
+  body += ",\"obstacleDetected\":";
+  body += state.obstacleDetected ? "true" : "false";
+  body += ",\"scanning\":";
+  body += state.scanning ? "true" : "false";
+  body += ",\"servoAngle\":" + String(state.servoAngle);
+  body += ",\"leftDistanceCm\":" + String(state.leftDistanceCm);
+  body += ",\"rightDistanceCm\":" + String(state.rightDistanceCm);
+  body += ",\"clearDirection\":\"" + String(state.clearDirection) + "\"}";
   sendJson(200, body);
 }

@@ -11,6 +11,8 @@
 bool SafetyService::begin() {
   mutex_ = xSemaphoreCreateMutex();
   if (!mutex_) return false;
+  sensorAvailable_ = obstacle_.begin();
+  obstacleState_ = obstacle_.snapshot();
   lastCommandMs_ = millis();
   return xTaskCreate(run, "vehicleSafety", AppConfig::SAFETY_TASK_STACK,
                      this, 2, &task_) == pdPASS;
@@ -28,6 +30,9 @@ void SafetyService::run(void* context) {
   Ép dừng khi quá hạn lệnh hoặc mất Wi-Fi trong vùng đã khóa
 =============================*/
 void SafetyService::checkLocked() {
+  if (obstacleState_.scanning || (obstacleState_.obstacleDetected && motor_.getCurrentCommand() == 'F')) {
+    motor_.stop();
+  }
   bool expired = millis() - lastCommandMs_ >= AppConfig::CMD_TIMEOUT_MS;
   if (motor_.getCurrentCommand() == 'S') return;
   if (!expired && WiFi.status() == WL_CONNECTED) return;
@@ -36,7 +41,9 @@ void SafetyService::checkLocked() {
 }
 
 void SafetyService::update() {
+  if (sensorAvailable_) obstacle_.tick();
   xSemaphoreTake(mutex_, portMAX_DELAY);
+  if (sensorAvailable_) obstacleState_ = obstacle_.snapshot();
   checkLocked();
   xSemaphoreGive(mutex_);
 }
@@ -50,7 +57,8 @@ bool SafetyService::apply(char cmd) {
   /*===========================
     Chụp trạng thái nhất quán sau khi kiểm tra điều kiện dừng
   =============================*/
-  bool allowed = cmd == 'S' || WiFi.status() == WL_CONNECTED;
+  bool blocked = obstacleState_.scanning || (obstacleState_.obstacleDetected && cmd == 'F');
+  bool allowed = cmd == 'S' || (!blocked && WiFi.status() == WL_CONNECTED);
   if (allowed) {
     motor_.execute(cmd);
     lastCommandMs_ = millis();
@@ -83,7 +91,12 @@ void SafetyService::touch() {
 VehicleStatus SafetyService::status() {
   xSemaphoreTake(mutex_, portMAX_DELAY);
   checkLocked();
-  VehicleStatus result{motor_.getCurrentCommand(), failsafe_, millis() - lastCommandMs_, motor_.getSpeedPercent()};
+  VehicleStatus result{
+      motor_.getCurrentCommand(), failsafe_, millis() - lastCommandMs_,
+      motor_.getSpeedPercent(), obstacleState_.distanceCm, sensorAvailable_,
+      obstacleState_.obstacleDetected, obstacleState_.scanning,
+      obstacleState_.servoAngle, obstacleState_.leftDistanceCm,
+      obstacleState_.rightDistanceCm, obstacleState_.clearDirection};
   xSemaphoreGive(mutex_);
   return result;
 }
