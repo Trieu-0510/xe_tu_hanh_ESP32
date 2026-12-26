@@ -5,7 +5,7 @@
 #include <Arduino.h>
 
 struct ObstacleSnapshot {
-  int distanceCm = 400;
+  int distanceCm = -1;
   bool obstacleDetected = false;
   bool scanning = false;
   uint8_t servoAngle = 90;
@@ -25,7 +25,9 @@ private:
   ScanState scanState_ = ScanState::Idle;
   unsigned long lastMeasureMs_ = 0;
   unsigned long stateStartMs_ = 0;
+  unsigned long lastScanDoneMs_ = 0;
   uint8_t hitCount_ = 0;
+  uint8_t clearCount_ = 0;
   bool scanLatched_ = false;
   ObstacleSnapshot state_;
 

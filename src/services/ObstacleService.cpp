@@ -62,7 +62,7 @@ int ObstacleService::measureMedianCm() {
 }
 
 /*===========================
-  Cập nhật đo phía trước và điều phối chu trình quét Trái/Phải không chặn
+  Cập nhật đo phía trước và điều phối chu trình quét Trái/Phải 1 lần khi gặp vật cản
 =============================*/
 bool ObstacleService::tick() {
   unsigned long now = millis();
@@ -76,9 +76,11 @@ bool ObstacleService::tick() {
   state_.distanceCm = cm;
   if (cm <= AppConfig::OBSTACLE_STOP_CM) {
     hitCount_ = hitCount_ < 2 ? hitCount_ + 1 : 2;
+    clearCount_ = 0;
     if (hitCount_ >= 2) {
       state_.obstacleDetected = true;
-      if (!scanLatched_) {
+      bool cooldownReady = lastScanDoneMs_ == 0 || (now - lastScanDoneMs_ >= AppConfig::SCAN_COOLDOWN_MS);
+      if (!scanLatched_ && cooldownReady) {
         startScan();
         return true;
       }
@@ -87,9 +89,12 @@ bool ObstacleService::tick() {
   }
   hitCount_ = 0;
   if (cm > AppConfig::OBSTACLE_HYSTERESIS_CM) {
-    state_.obstacleDetected = false;
-    scanLatched_ = false;
-  }
+    clearCount_ = clearCount_ < 8 ? clearCount_ + 1 : 8;
+    if (clearCount_ >= 8) {
+      state_.obstacleDetected = false;
+      scanLatched_ = false;
+    }
+  } else clearCount_ = 0;
   return false;
 }
 
@@ -98,6 +103,7 @@ bool ObstacleService::tick() {
 =============================*/
 void ObstacleService::startScan() {
   scanLatched_ = true;
+  clearCount_ = 0;
   state_.scanning = true;
   state_.leftDistanceCm = -1;
   state_.rightDistanceCm = -1;
@@ -137,12 +143,14 @@ void ObstacleService::finishScan() {
   int right = state_.rightDistanceCm;
   bool leftOk = left > AppConfig::OBSTACLE_STOP_CM;
   bool rightOk = right > AppConfig::OBSTACLE_STOP_CM;
-  if (leftOk && rightOk) state_.clearDirection = left >= right ? "LEFT" : "RIGHT";
+  if (leftOk && rightOk) state_.clearDirection = "BOTH";
   else if (leftOk) state_.clearDirection = "LEFT";
   else if (rightOk) state_.clearDirection = "RIGHT";
   else state_.clearDirection = "BACK";
   state_.scanning = false;
   scanState_ = ScanState::Idle;
+  lastScanDoneMs_ = millis();
+  lastMeasureMs_ = lastScanDoneMs_;
   Serial.printf("[Obstacle] Quet xong: Trai=%dcm | Phai=%dcm -> Huong di duoc: %s\n",
                 left, right, state_.clearDirection);
 }

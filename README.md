@@ -1,4 +1,4 @@
-﻿# xe_tu_hanh_ESP32
+# xe_tu_hanh_ESP32
 
 Firmware điều khiển xe dùng ESP32 và mạch L298N, viết bằng Arduino Framework trên PlatformIO. Máy tính hoặc ứng dụng WinForms gửi lệnh HTTP qua mạng Wi-Fi nội bộ để xe tiến, lùi, rẽ, dừng và thay đổi tốc độ.
 
@@ -31,28 +31,18 @@ Firmware phát PWM trực tiếp trên IN1–IN4, không dùng GPIO riêng cho E
 
 Khi thử lần đầu, kê bánh xe khỏi mặt đất và kiểm tra từng hướng ở tốc độ thấp. Chiều chuyển động thực tế phụ thuộc cách đấu động cơ.
 
-## 3. Cấu hình Wi-Fi
+## 3. Kết nối Wi-Fi của xe
 
-Mở `include/AppConfig.h`, thay danh sách `WIFI_NETWORKS` bằng mạng của bạn, ví dụ:
+ESP32 tự phát Wi-Fi **XeTuHanh-Nhom12** với mật khẩu **xe12nhom**. Không cần sửa SSID, mật khẩu router hoặc lấy IP từ Serial Monitor.
 
-```cpp
-constexpr WifiNetwork WIFI_NETWORKS[] = {
-  {"TEN_WIFI_CUA_BAN", "MAT_KHAU_WIFI"},
-  {"HOTSPOT_DU_PHONG", "MAT_KHAU_HOTSPOT"}
-};
-```
-
-Có thể chỉ giữ một mạng; danh sách phải có ít nhất một phần tử. ESP32 thử lần lượt các mạng sau mỗi 10 giây nếu chưa kết nối được. Danh sách `WIFI_NETWORKS` mới là cấu hình thực sự được `WifiService` sử dụng; chỉ sửa `WIFI_SSID` và `WIFI_PASSWORD` sẽ không có tác dụng nếu danh sách không tham chiếu chúng.
-
-Firmware hiện chạy chế độ STA, kết nối vào router/hotspot. Lấy IP thực tế từ Serial Monitor sau khi kết nối. Không đưa mật khẩu Wi-Fi thật lên kho mã công khai.
-
+Trên máy tính, chọn Wi-Fi `XeTuHanh-Nhom12`, mở ứng dụng WinForms và bấm **Kết nối xe**. Ứng dụng tự tìm ESP32 tại mạng riêng của xe. Kết nối chỉ hoạt động trong vùng Wi-Fi gần xe; mạng này không cung cấp Internet.
 ## 4. Biên dịch và nạp chương trình
 
 1. Kết nối ESP32 với máy tính qua USB.
 2. Trong PlatformIO, chọn **Build** để biên dịch.
 3. Chọn **Upload** để nạp firmware.
 4. Mở **Serial Monitor** với tốc độ **115200 baud**.
-5. Đợi thông báo kết nối và dòng địa chỉ, ví dụ `ESP32 HTTP: http://192.168.1.123/`.
+5. Đợi Wi-Fi `XeTuHanh-Nhom12` xuất hiện rồi kết nối máy tính vào mạng đó.
 
 Hoặc chạy trong terminal PlatformIO tại thư mục dự án:
 
@@ -144,8 +134,8 @@ Có thể điều chỉnh `CMD_TIMEOUT_MS`, `DEFAULT_SPEED_PERCENT` và các GPI
 
 | Hiện tượng | Cách kiểm tra |
 | --- | --- |
-| Không kết nối Wi-Fi | Kiểm tra `WIFI_NETWORKS`, mật khẩu, mạng 2,4 GHz và log Serial. |
-| Không truy cập được IP | Kiểm tra IP hiện tại, máy tính cùng mạng, chế độ cô lập thiết bị trên router/hotspot và cổng HTTP. |
+| Không kết nối Wi-Fi | Kiểm tra xe đã bật và chọn đúng mạng `XeTuHanh-Nhom12` với mật khẩu `xe12nhom`. |
+| WinForms chưa tìm thấy xe | Kết nối máy tính vào Wi-Fi `XeTuHanh-Nhom12`, sau đó bấm `Kết nối xe`. |
 | Mở IP chỉ thấy JSON | Đây là API trạng thái; dùng WinForms hoặc các lệnh PowerShell ở trên để điều khiển. |
 | Xe chạy rồi dừng rất nhanh | Kiểm tra heartbeat/lệnh lặp; timeout mặc định là 800 ms. |
 | Xe không chạy dù API trả thành công | Kiểm tra nguồn động cơ, GND chung, ENA/ENB, dây IN1–IN4 và tốc độ đã đặt. |

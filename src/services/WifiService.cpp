@@ -1,64 +1,42 @@
 /*===========================
-  Luân phiên mạng Wi-Fi dự phòng, không chặn vòng lặp điều khiển
+  Phát Wi-Fi AP cố định để laptop/WinForms kết nối trực tiếp vào xe
 =============================*/
 #include "WifiService.h"
 #include "AppConfig.h"
 #include <ESPmDNS.h>
 #include <WiFi.h>
 
-/*===========================
-  Khởi tạo STA và thử mạng ưu tiên đầu tiên trong danh sách
-=============================*/
+namespace {
+const IPAddress AP_IP(192, 168, 4, 1);
+const IPAddress AP_GATEWAY(192, 168, 4, 1);
+const IPAddress AP_SUBNET(255, 255, 255, 0);
+}  // namespace
+
 void WifiService::begin() {
-  WiFi.mode(WIFI_STA);
-  WiFi.setAutoReconnect(false);
+  WiFi.mode(WIFI_AP);
   WiFi.setSleep(false);
-  networkIndex_ = 0;
+  if (!WiFi.softAPConfig(AP_IP, AP_GATEWAY, AP_SUBNET) ||
+      !WiFi.softAP(AppConfig::AP_SSID, AppConfig::AP_PASSWORD, 6, false, 4)) {
+    Serial.println("Could not start vehicle Wi-Fi access point.");
+    return;
+  }
   connected_ = false;
-  connectCurrentNetwork();
+  Serial.printf("Vehicle Wi-Fi: %s (pass: %s) -> http://%s/\n",
+                AppConfig::AP_SSID, AppConfig::AP_PASSWORD, WiFi.softAPIP().toString().c_str());
 }
 
-/*===========================
-  Bắt đầu một lần kết nối; không đợi Wi-Fi trong hàm này
-=============================*/
-void WifiService::connectCurrentNetwork() {
-  const AppConfig::WifiNetwork& network = AppConfig::WIFI_NETWORKS[networkIndex_];
-  lastAttemptMs_ = millis();
-  WiFi.disconnect(false, false);
-  WiFi.begin(network.ssid, network.password);
-  Serial.printf("Connecting Wi-Fi: %s; motors remain stopped.\n", network.ssid);
-}
-
-/*===========================
-  Thông báo mạng và IP thật để WinForms kết nối khi đổi router/hotspot
-=============================*/
 void WifiService::reportConnection() {
   MDNS.end();
   if (MDNS.begin("xetuhanh")) {
     MDNS.addService("http", "tcp", AppConfig::HTTP_PORT);
     Serial.println("mDNS: http://xetuhanh.local/");
   }
-  Serial.printf("Connected Wi-Fi: %s\n", WiFi.SSID().c_str());
-  Serial.printf("ESP32 HTTP: http://%s/\n", WiFi.localIP().toString().c_str());
-  Serial.println("Laptop must use the same Wi-Fi; heartbeat interval <= 250 ms.");
+  Serial.printf("Client connected; vehicle HTTP: http://%s/\n", WiFi.softAPIP().toString().c_str());
 }
 
-/*===========================
-  Giữ mạng đang hoạt động; mất mạng thì thử lại và luân phiên sau timeout
-=============================*/
 void WifiService::update() {
-  if (WiFi.status() == WL_CONNECTED) {
-    if (!connected_) reportConnection();
-    connected_ = true;
-    return;
-  }
-  if (connected_) {
-    connected_ = false;
-    Serial.println("Wi-Fi lost; stopping motors and reconnecting.");
-    connectCurrentNetwork();
-    return;
-  }
-  if (millis() - lastAttemptMs_ < AppConfig::WIFI_RETRY_MS) return;
-  networkIndex_ = (networkIndex_ + 1) % AppConfig::WIFI_NETWORK_COUNT;
-  connectCurrentNetwork();
+  bool hasClient = WiFi.softAPgetStationNum() > 0;
+  if (hasClient && !connected_) reportConnection();
+  if (!hasClient && connected_) Serial.println("Wi-Fi client disconnected; motors will stop.");
+  connected_ = hasClient;
 }

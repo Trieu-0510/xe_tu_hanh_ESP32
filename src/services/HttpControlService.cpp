@@ -9,7 +9,7 @@ HttpControlService::HttpControlService(SafetyService& safety)
   : safety_(safety), server_(AppConfig::HTTP_PORT) {}
 
 /*===========================
-  HTTP API dung lai bo lenh F/B/L/R/S cua WinForms
+  HTTP API điều khiển xe F/B/L/R/S, PWM và đọc trạng thái cảm biến
 =============================*/
 void HttpControlService::begin() {
   server_.on("/", HTTP_GET, [this]() { handleStatus(); });
@@ -100,8 +100,8 @@ void HttpControlService::handleStatus() {
   String body = String("{\"cmd\":\"") + state.cmd + "\",\"failsafe\":";
   body += state.failsafe ? "true" : "false";
   body += ",\"wifiConnected\":";
-  body += WiFi.status() == WL_CONNECTED ? "true" : "false";
-  body += ",\"ip\":\"" + WiFi.localIP().toString() + "\"";
+  body += WiFi.softAPgetStationNum() > 0 ? "true" : "false";
+  body += ",\"ip\":\"" + WiFi.softAPIP().toString() + "\"";
   body += ",\"rssi\":" + String(WiFi.RSSI());
   body += ",\"uptimeMs\":" + String(millis());
   body += ",\"commandAgeMs\":" + String(state.commandAgeMs);

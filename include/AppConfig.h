@@ -8,23 +8,9 @@
 
 namespace AppConfig {
   constexpr unsigned long SERIAL_BAUD_RATE = 115200;
-  constexpr char WIFI_SSID[] = u8"T\u1ea7ng 6";
-  constexpr char WIFI_PASSWORD[] = "0981039226";
-
-  /*===========================
-    Danh sách Wi-Fi: cố định kết nối vào hotspot Redmi Note 11
-  =============================*/
-  struct WifiNetwork {
-    const char* ssid;
-    const char* password;
-  };
-  // Cấu hình wifi
-  constexpr WifiNetwork WIFI_NETWORKS[] = {
-    {"Redmi Note 11", "taodeobiet"}
-  };
-  constexpr uint8_t WIFI_NETWORK_COUNT = sizeof(WIFI_NETWORKS) / sizeof(WIFI_NETWORKS[0]);
+  constexpr char AP_SSID[] = "XeTuHanh-Nhom12";
+  constexpr char AP_PASSWORD[] = "xe12nhom";
   constexpr uint16_t HTTP_PORT = 80;
-  constexpr unsigned long WIFI_RETRY_MS = 10000;
   constexpr unsigned long CMD_TIMEOUT_MS = 800;
   constexpr unsigned long SAFETY_INTERVAL_MS = 10;
   constexpr uint32_t SAFETY_TASK_STACK = 4096;
@@ -45,10 +31,11 @@ namespace AppConfig {
   constexpr uint8_t PIN_ULTRA_ECHO = 5;
   constexpr uint8_t PIN_SERVO = 18;
   constexpr int OBSTACLE_STOP_CM = 10;
-  constexpr int OBSTACLE_HYSTERESIS_CM = 15;
+  constexpr int OBSTACLE_HYSTERESIS_CM = 20;
   constexpr unsigned long ULTRA_INTERVAL_MS = 60;
   constexpr unsigned long ULTRA_TIMEOUT_US = 25000;
   constexpr int ULTRA_NO_ECHO_CM = 400;
+  constexpr unsigned long SCAN_COOLDOWN_MS = 2500;
   constexpr uint32_t SERVO_PWM_FREQ = 50;
   constexpr uint8_t SERVO_PWM_RES = 16;
   constexpr uint16_t SERVO_MIN_US = 500;
@@ -56,12 +43,7 @@ namespace AppConfig {
   constexpr uint8_t SERVO_CENTER_DEG = 90;
   constexpr uint8_t SERVO_LEFT_DEG = 165;
   constexpr uint8_t SERVO_RIGHT_DEG = 15;
-  constexpr unsigned long SERVO_SETTLE_MS = 450;
-
-  // Thời gian chạy chu kỳ tự hành (ms)
-  constexpr unsigned long DEMO_MOVE_DURATION_MS = 5000;
-  constexpr unsigned long DEMO_TURN_DURATION_MS = 600;
-  constexpr unsigned long DEMO_STOP_DURATION_MS = 2000;
+  constexpr unsigned long SERVO_SETTLE_MS = 550;
 }
 
 #endif
