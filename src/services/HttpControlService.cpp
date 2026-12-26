@@ -102,7 +102,8 @@ void HttpControlService::handleStatus() {
   body += ",\"wifiConnected\":";
   body += WiFi.softAPgetStationNum() > 0 ? "true" : "false";
   body += ",\"ip\":\"" + WiFi.softAPIP().toString() + "\"";
-  body += ",\"rssi\":" + String(WiFi.RSSI());
+  // WiFi.RSSI() describes a STA uplink, not the laptop attached to this SoftAP.
+  body += ",\"rssi\":null";
   body += ",\"uptimeMs\":" + String(millis());
   body += ",\"commandAgeMs\":" + String(state.commandAgeMs);
   body += ",\"timeoutMs\":" + String(AppConfig::CMD_TIMEOUT_MS);

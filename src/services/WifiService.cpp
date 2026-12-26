@@ -21,22 +21,22 @@ void WifiService::begin() {
     return;
   }
   connected_ = false;
-  Serial.printf("Vehicle Wi-Fi: %s (pass: %s) -> http://%s/\n",
-                AppConfig::AP_SSID, AppConfig::AP_PASSWORD, WiFi.softAPIP().toString().c_str());
+  Serial.printf("Vehicle Wi-Fi: %s -> http://%s/\n",
+                AppConfig::AP_SSID, WiFi.softAPIP().toString().c_str());
 }
 
 void WifiService::reportConnection() {
-  MDNS.end();
-  if (MDNS.begin("xetuhanh")) {
+  if (!mdnsStarted_ && MDNS.begin("xetuhanh")) {
+    mdnsStarted_ = true;
     MDNS.addService("http", "tcp", AppConfig::HTTP_PORT);
     Serial.println("mDNS: http://xetuhanh.local/");
   }
-  Serial.printf("Client connected; vehicle HTTP: http://%s/\n", WiFi.softAPIP().toString().c_str());
+  Serial.printf("[%lu ms] Client connected; vehicle HTTP: http://%s/\n", millis(), WiFi.softAPIP().toString().c_str());
 }
 
 void WifiService::update() {
   bool hasClient = WiFi.softAPgetStationNum() > 0;
   if (hasClient && !connected_) reportConnection();
-  if (!hasClient && connected_) Serial.println("Wi-Fi client disconnected; motors will stop.");
+  if (!hasClient && connected_) Serial.printf("[%lu ms] Wi-Fi client disconnected; motors will stop.\n", millis());
   connected_ = hasClient;
 }

@@ -11,5 +11,6 @@ public:
 
 private:
   bool connected_ = false;
+  bool mdnsStarted_ = false;
   void reportConnection();
 };
