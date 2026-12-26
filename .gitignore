@@ -8,3 +8,9 @@
 /AGENTS.md
 /.vscode/
 /graphify-out/
+
+# Native test binaries
+/wifi_checks
+/wifi_checks.exe
+/pwm_checks
+/pwm_checks.exe

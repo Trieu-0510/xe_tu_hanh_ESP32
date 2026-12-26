@@ -7,17 +7,21 @@
 #include <WiFi.h>
 
 unsigned long fakeTime=0;
-int fakeWifiStatus=WL_CONNECTED;
+int fakeStationCount=1;
 FakeWifi WiFi;
 std::array<uint32_t,40> duties{};
 std::array<bool,40> attached{};
 int failedPin=-1;
 int passed=0;
 unsigned long millis() { return fakeTime; }
+void delay(unsigned long ms) { fakeTime+=ms; }
+void delayMicroseconds(unsigned int) {}
+unsigned long pulseIn(uint8_t, uint8_t, unsigned long) { return 0; }
 void pinMode(uint8_t, uint8_t) {}
 void digitalWrite(uint8_t pin, uint8_t value) { duties[pin]=value; }
 bool ledcAttach(uint8_t pin, uint32_t freq, uint8_t bits) {
-  if (pin==failedPin || freq!=20000 || bits!=8) return false;
+  const bool servo = pin==AppConfig::PIN_SERVO;
+  if (pin==failedPin || (servo ? (freq!=AppConfig::SERVO_PWM_FREQ || bits!=AppConfig::SERVO_PWM_RES) : (freq!=AppConfig::MOTOR_PWM_FREQUENCY || bits!=AppConfig::MOTOR_PWM_RESOLUTION))) return false;
   attached[pin]=true; return true;
 }
 bool ledcDetach(uint8_t pin) { attached[pin]=false; return true; }
@@ -52,13 +56,14 @@ int main() {
     motor.setSpeed(85);
     SafetyService safety(motor);
     check(safety.begin() && safety.apply('F'),"Safety controller starts with valid movement");
+    check(safety.status().sensorAvailable,"Servo initialization enables sensor service");
     fakeTime+=AppConfig::CMD_TIMEOUT_MS+1;
     safety.setSpeed(40);
     check(output(0,0,0,0) && safety.status().failsafe,"Speed adjustment after timeout cannot restart movement");
-    safety.apply('F'); fakeWifiStatus=0; safety.setSpeed(60);
+    safety.apply('F'); fakeStationCount=0; safety.setSpeed(60);
     check(output(0,0,0,0) && safety.status().failsafe,"Speed adjustment on lost WiFi leaves motors stopped");
     check(!safety.setSpeed(101),"Safety rejects PWM percentages above 100");
-    fakeWifiStatus=WL_CONNECTED;
+    fakeStationCount=1;
     check(safety.status().speedPercent==60,"Telemetry reports configured PWM percent");
     // Simulate a fresh device and failure attaching the third PWM output.
     attached.fill(false); duties.fill(0); failedPin=27;
