@@ -8,7 +8,7 @@
 class HttpControlService {
 public:
   explicit HttpControlService(SafetyService& safety);
-  void begin();
+  void begin(class WifiService& wifi);
   void update();
 private:
   SafetyService& safety_;

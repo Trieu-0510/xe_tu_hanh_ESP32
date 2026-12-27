@@ -4,6 +4,7 @@
 #include "HttpControlService.h"
 #include "AppConfig.h"
 #include <WiFi.h>
+#include "WifiService.h"
 
 HttpControlService::HttpControlService(SafetyService& safety)
   : safety_(safety), server_(AppConfig::HTTP_PORT) {}
@@ -11,7 +12,8 @@ HttpControlService::HttpControlService(SafetyService& safety)
 /*===========================
   HTTP API điều khiển xe F/B/L/R/S, PWM và đọc trạng thái cảm biến
 =============================*/
-void HttpControlService::begin() {
+void HttpControlService::begin(WifiService& wifi) {
+  wifi.registerSetup(server_);
   server_.on("/", HTTP_GET, [this]() { handleStatus(); });
   server_.on("/api/status", HTTP_GET, [this]() { handleStatus(); });
   server_.on("/cmd", HTTP_GET, [this]() { handleCommand(server_.arg("c")); });
@@ -100,8 +102,8 @@ void HttpControlService::handleStatus() {
   String body = String("{\"cmd\":\"") + state.cmd + "\",\"failsafe\":";
   body += state.failsafe ? "true" : "false";
   body += ",\"wifiConnected\":";
-  body += WiFi.softAPgetStationNum() > 0 ? "true" : "false";
-  body += ",\"ip\":\"" + WiFi.softAPIP().toString() + "\"";
+  body += WiFi.status() == WL_CONNECTED ? "true" : "false";
+  body += ",\"ip\":\"" + WiFi.localIP().toString() + "\"";
   // WiFi.RSSI() describes a STA uplink, not the laptop attached to this SoftAP.
   body += ",\"rssi\":null";
   body += ",\"uptimeMs\":" + String(millis());

@@ -1,6 +1,6 @@
-# Xe tự hành 4WD — ESP32 | Nhóm 12, Đại học Bách khoa Hà Nội
+# Xe tự hành 4WD — ESP32 | Nhóm 11, Đại học Bách khoa Hà Nội
 
-Firmware Arduino-ESP32 trên PlatformIO. ESP32 tự phát Wi-Fi SoftAP, nhận lệnh HTTP từ WinForms, điều khiển L298N/PWM, đo HC-SR04, quét trái/phải bằng servo và giám sát an toàn.
+Firmware Arduino-ESP32 trên PlatformIO. ESP32 tham gia Wi-Fi của người dùng và nhận lệnh HTTP từ WinForms, điều khiển L298N/PWM, đo HC-SR04, quét trái/phải bằng servo và giám sát an toàn.
 
 Repo giao diện: [xe_tu_hanh_WindowForm_giao_dien](https://github.com/Trieu-0510/xe_tu_hanh_WindowForm_giao_dien).
 
@@ -28,11 +28,11 @@ pio device monitor -b 115200
 
 Các lệnh trên chạy trong terminal PlatformIO. Có thể dùng nút tương ứng trong VS Code nếu PowerShell thường không nhận lệnh pio.
 
-## 3. Wi-Fi riêng
+## 3. Cài Wi-Fi và kết nối nội bộ
 
-SSID `XeTuHanh-Nhom12`, IP cố định `192.168.4.1`, HTTP cổng 80, kênh Wi-Fi 6. Mật khẩu đặt trong `include/AppConfig.h`; không đưa mật khẩu lên tài liệu chia sẻ. Kết nối laptop trực tiếp vào Wi-Fi này (không cung cấp Internet), sau đó mở `http://192.168.4.1/api/status` hoặc bấm Kết nối xe trong WinForms.
+Lần đầu hoặc khi mạng đã lưu không còn khả dụng, nối điện thoại vào XeTuHanh-Nhom11 và mở http://192.168.4.1/wifi. Nhập tên và mật khẩu Wi-Fi riêng của bạn. Xe chỉ lưu cấu hình sau khi đã kết nối thành công. Sau đó laptop vào cùng mạng và kết nối qua xetuhanh-nhom11.local. Dùng mạng riêng đáng tin cậy.
 
-Monitor ghi thời điểm station kết nối/ngắt và lý do ESP32 reset. mDNS `xetuhanh.local` là phụ, WinForms dùng IP cố định. Không lấy RSSI STA làm cường độ tín hiệu laptop SoftAP; trường rssi hiện trả null.
+Serial Monitor in địa chỉ xe sau khi vào mạng. WinForms dùng IP đã lưu hoặc xetuhanh-nhom11.local. Trường rssi hiện trả null.
 
 ## 4. HTTP API
 
@@ -75,8 +75,6 @@ JSON trạng thái gồm cmd, failsafe, wifiConnected, ip, rssi, uptimeMs, comma
 Từ thư mục gốc firmware:
 
 ```bash
-g++ -std=c++17 -Iinclude -Isrc/services -Itest/native_pwm/stubs test/native_pwm/wifi_checks.cpp src/services/WifiService.cpp -o wifi_checks
-./wifi_checks
 g++ -std=c++17 -Iinclude -Isrc/services -Itest/native_pwm/stubs test/native_pwm/checks.cpp src/services/MotorService.cpp src/services/SafetyService.cpp src/services/ObstacleService.cpp -o pwm_checks
 ./pwm_checks
 ```
@@ -85,4 +83,4 @@ Trên Windows thêm đuôi .exe nếu cần. Đây là kiểm thử logic với 
 
 ## 8. Chẩn đoán Wi-Fi
 
-Khi xe đứng yên, chạy `ping -t 192.168.4.1` trên laptop; đọc `/api/status` và Serial Monitor. Nếu Wi-Fi xuất hiện rồi biến mất, xem log reset và uptimeMs. Nếu ping ổn nhưng HTTP lỗi, kiểm tra phản hồi API và timeout phía WinForms. Nếu lỗi chỉ xuất hiện khi động cơ hoặc servo hoạt động, kiểm tra nguồn/nhiễu. Không tăng watchdog để che lỗi kết nối.
+Khi xe đứng yên, chạy `ping -t xetuhanh-nhom11.local` trên laptop; đọc `/api/status` và Serial Monitor. Nếu Wi-Fi xuất hiện rồi biến mất, xem log reset và uptimeMs. Nếu ping ổn nhưng HTTP lỗi, kiểm tra phản hồi API và timeout phía WinForms. Nếu lỗi chỉ xuất hiện khi động cơ hoặc servo hoạt động, kiểm tra nguồn/nhiễu. Không tăng watchdog để che lỗi kết nối.

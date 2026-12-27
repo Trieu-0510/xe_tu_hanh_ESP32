@@ -143,7 +143,9 @@ void ObstacleService::finishScan() {
   int right = state_.rightDistanceCm;
   bool leftOk = left > AppConfig::OBSTACLE_STOP_CM;
   bool rightOk = right > AppConfig::OBSTACLE_STOP_CM;
-  if (leftOk && rightOk) state_.clearDirection = "BOTH";
+  if (left == AppConfig::ULTRA_NO_ECHO_CM || right == AppConfig::ULTRA_NO_ECHO_CM)
+    state_.clearDirection = "UNKNOWN";
+  else if (leftOk && rightOk) state_.clearDirection = "BOTH";
   else if (leftOk) state_.clearDirection = "LEFT";
   else if (rightOk) state_.clearDirection = "RIGHT";
   else state_.clearDirection = "BACK";

@@ -8,8 +8,8 @@
 
 namespace AppConfig {
   constexpr unsigned long SERIAL_BAUD_RATE = 115200;
-  constexpr char AP_SSID[] = "XeTuHanh-Nhom12";
-  constexpr char AP_PASSWORD[] = "xe12nhom";
+  constexpr char AP_SSID[] = "XeTuHanh-Nhom11";
+  constexpr char AP_PASSWORD[] = "xe11nhom";
   constexpr uint16_t HTTP_PORT = 80;
   constexpr unsigned long CMD_TIMEOUT_MS = 800;
   constexpr unsigned long SAFETY_INTERVAL_MS = 10;

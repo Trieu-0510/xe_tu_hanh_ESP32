@@ -30,7 +30,7 @@ void setup() {
     return;
   }
   wifiService.begin();
-  httpService.begin();
+  httpService.begin(wifiService);
 }
 
 /*===========================

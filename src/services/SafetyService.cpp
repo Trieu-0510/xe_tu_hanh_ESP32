@@ -35,7 +35,7 @@ void SafetyService::checkLocked() {
   }
   bool expired = millis() - lastCommandMs_ >= AppConfig::CMD_TIMEOUT_MS;
   if (motor_.getCurrentCommand() == 'S') return;
-  if (!expired && WiFi.softAPgetStationNum() > 0) return;
+  if (!expired && WiFi.status() == WL_CONNECTED) return;
   motor_.stop();
   failsafe_ = true;
 }
@@ -58,7 +58,7 @@ bool SafetyService::apply(char cmd) {
     Chụp trạng thái nhất quán sau khi kiểm tra điều kiện dừng
   =============================*/
   bool blocked = obstacleState_.scanning || (obstacleState_.obstacleDetected && cmd == 'F');
-  bool allowed = cmd == 'S' || (!blocked && WiFi.softAPgetStationNum() > 0);
+  bool allowed = cmd == 'S' || (!blocked && WiFi.status() == WL_CONNECTED);
   if (allowed) {
     motor_.execute(cmd);
     lastCommandMs_ = millis();
