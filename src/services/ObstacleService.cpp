@@ -74,6 +74,12 @@ bool ObstacleService::tick() {
   lastMeasureMs_ = now;
   int cm = measureSingleCm();
   state_.distanceCm = cm;
+  // Missing echo is unknown, not evidence that the obstacle has cleared.
+  if (cm == AppConfig::ULTRA_NO_ECHO_CM) {
+    hitCount_ = 0;
+    clearCount_ = 0;
+    return false;
+  }
   if (cm <= AppConfig::OBSTACLE_STOP_CM) {
     hitCount_ = hitCount_ < 2 ? hitCount_ + 1 : 2;
     clearCount_ = 0;
@@ -123,12 +129,12 @@ void ObstacleService::stepScan(unsigned long now) {
   if (scanState_ == ScanState::WaitLeft) {
     state_.leftDistanceCm = measureMedianCm();
     scanState_ = ScanState::WaitRight;
-    stateStartMs_ = now;
+    stateStartMs_ = millis();
     setServoAngle(AppConfig::SERVO_RIGHT_DEG);
   } else if (scanState_ == ScanState::WaitRight) {
     state_.rightDistanceCm = measureMedianCm();
     scanState_ = ScanState::WaitCenter;
-    stateStartMs_ = now;
+    stateStartMs_ = millis();
     setServoAngle(AppConfig::SERVO_CENTER_DEG);
   } else if (scanState_ == ScanState::WaitCenter) {
     finishScan();
